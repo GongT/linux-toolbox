@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# 开启 (E)errtrace、(e)errexit、(u)nounset 和 pipefail | inherit_errexit - subshell 继承 errexit | extglob nullglob globstar dotglob: 启用扩展模式、空匹配、递归和隐藏文件 | lastpipe: 在管道中最后一个命令在当前shell中执行 | shift_verbose: 参数shift越界报错
+set -Eeuo pipefail
+shopt -s inherit_errexit extglob nullglob globstar dotglob lastpipe shift_verbose
+
+function get_direct_deps() {
+	local SERVICE=$1
+	systemctl show --value -p Wants -p Requires "$SERVICE" | tr ' ' '\n' | sort | uniq | mapfile -t DEPS
+	for DEP in "${DEPS[@]}"; do
+		if [[ -z ${DEP} ]]; then
+			continue
+		fi
+		DEPENDENCIES+=("$DEP")
+	done
+}
+
+function work() {
+	local SERVICE
+	SERVICE=$(systemctl show -p Id --value "$1")
+
+	printf "\e[48;5;14m 服务 %s\e[0m: %s\n" "${SERVICE}" "$(systemctl show -p ActiveState --value "$SERVICE")"
+	{
+		systemd-analyze verify "$SERVICE" 2>&1 | grep -F "${SERVICE}"
+	} || true
+
+	if systemctl -q is-active "$SERVICE"; then
+		printf "  * 正常运行\n"
+		return
+	fi
+
+	echo ""
+	echo "检查依赖项目状态"
+	local DEPENDENCIES=() FAILED=()
+	get_direct_deps "$SERVICE"
+	for NAME in "${DEPENDENCIES[@]}"; do
+		local SS=''
+		SS=$(systemctl show -p ActiveState --value -- "$NAME" || true)
+		if [[ $SS != "active" ]]; then
+			FAILED+=("$NAME")
+		fi
+	done
+
+	printf "%d 个直接依赖的服务，其中 %d 个未激活: %s\n" "${#DEPENDENCIES[@]}" "${#FAILED[@]}" "${FAILED[*]}"
+	if [[ ${#FAILED[@]} -eq 0 ]]; then
+		printf "\n"
+		return
+	fi
+
+	for NAME in "${FAILED[@]}"; do
+		printf "\n"
+		work "$NAME"
+	done
+}
+
+if [[ $# -eq 0 ]]; then
+	printf "用法: %s <服务名称>...\n\n\t检查指定服务及其直接依赖的运行状态\n" "$0"
+	exit 1
+fi
+
+for ARG; do
+	work "$ARG"
+done

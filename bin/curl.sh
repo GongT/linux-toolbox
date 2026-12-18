@@ -28,7 +28,7 @@ if ! find_arg --range && ! find_arg -r; then
 	ARGS+=("--continue-at" "-")
 fi
 
-if [[ $ARGSTR == *"api.github.com"* ]] && [[ $ARGSTR != *" Authorization:"* ]]; then
+if [[ $ARGSTR == *"api.github.com"* ]] && [[ ${ARGSTR,,} != *"authorization:"* ]]; then
 	if [[ -e ~/.github_token ]]; then
 		GITHUB_TOKEN=$(<~/.github_token)
 	elif [[ -n ${GITHUB_TOKEN-} ]]; then
