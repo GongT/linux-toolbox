@@ -22,6 +22,10 @@ function set-prompt() {
 	else
 		export PS1="[\[\e[38;5;${CUSTOM_PROMPT_COLOR-10}m\]\u@$VAL\[\e[0m\] \W]$ "
 	fi
+	if [[ -n "${VIRTUAL_ENV_PROMPT:-}" ]]; then
+		_OLD_VIRTUAL_PS1="$PS1"
+		PS1="($VIRTUAL_ENV_PROMPT) $PS1"
+	fi
 }
 function set-prompt-color() {
 	declare -gi CUSTOM_PROMPT_COLOR
