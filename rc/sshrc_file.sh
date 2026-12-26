@@ -9,8 +9,7 @@ if [ -n "$DISPLAY" ] && read -r proto cookie; then
 fi
 
 if [ -n "$BASH_VERSION" ]; then
-	if ! [[ "${LINUX_TOOLBOX_INITED}" ]] && [[ "${-#*i}" = "$-" ]]; then
+	if ! [[ "${-#*i}" = "$-" ]]; then
 		source "__LINUX_TOOLBOX_INIT__"
 	fi
 fi
-

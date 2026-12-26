@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+emit_file "functions/internal.sh"
+emit_file "functions/terminal.sh"
+
 emit_file "functions/basic.sh"
 emit_file "functions/append-file.sh"
 emit_file "functions/write-file.sh"

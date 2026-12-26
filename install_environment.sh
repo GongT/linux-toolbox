@@ -153,9 +153,6 @@ install_script user
 emit_sudo_part
 
 header "ssh rc file"
-if [[ -e ~/.bashrc ]]; then
-	sed -i "/LINUX_TOOLBOX_INITED/d" ~/.bashrc
-fi
 install_script rc
 
 debug "removing comments"

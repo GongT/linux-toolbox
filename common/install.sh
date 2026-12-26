@@ -4,15 +4,17 @@ emit "if [[ -z \${MY_LIBEXEC-} ]]; then
 	declare -r MY_LIBEXEC=$MY_LIBEXEC
 fi"
 
-emit_file "functions/prefix.sh"
+emit_file "functions/00-prefix.sh"
+emit_file "functions/10-vscode-shell-integration.sh"
+emit_file "functions/20-prompt-command.sh"
+emit_file "functions/50-cwd.sh"
+emit_file "functions/51-user.sh"
+emit_file "functions/52-bash-completion.sh"
 
 install_script shared-library
 
-emit_file "functions/terminal.sh"
-
 emit_file "advance/environment-file.sh"
 emit_file "advance/keyvalue-file.sh"
-emit_file "advance/prompt-command.sh"
 
 emit "path-var add /usr/local/bin"
 

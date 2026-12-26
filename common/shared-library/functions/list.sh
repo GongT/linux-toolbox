@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# 使用字符串代表列表，默认使用:分隔
 function list() {
 	if [[ ! ${SEP:-} ]]; then
 		local SEP=':'
@@ -80,6 +81,9 @@ function list() {
 		eval "$TARGET_VAR='${NVAL}'"
 		# echo "DEDUP> $TARGET_VAR = ${!TARGET_VAR}">&2
 		;;
+	to_array)
+		mapfile -t "${VALUE}" < <(_list_split)
+		;;
 	*)
 		echo "
 
@@ -92,6 +96,7 @@ bash string list edit tool:
 	has:      list has        SOME_VAR value
 	dump:     list dump       SOME_VAR
 	dedup:    list dedup      SOME_VAR
+	to_array: list to_array   SOME_VAR ANOTHER_VAR
 environment:
 	SEP:   delimiter, defaults to ':'
 " >&2
